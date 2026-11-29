@@ -119,6 +119,11 @@ pub struct LintPost {
     /// The writer's plan for the post, when it has one: the questions it
     /// answers, the terms it uses and the pages it links to.
     pub brief: Option<LintBrief>,
+    /// The hidden characters in the post's title, description and body
+    /// that people do not type, such as zero-width spaces, in order. Code
+    /// is left out, since a code sample may need them.
+    #[serde(default)]
+    pub hidden_characters: Vec<HiddenMark>,
 }
 
 impl LintPost {
@@ -158,6 +163,28 @@ impl LintPost {
             structured_data_gaps: Vec::new(),
             schema_mistakes: Vec::new(),
             brief: None,
+            hidden_characters: Vec::new(),
+        }
+    }
+}
+
+/// One hidden character in a post, named so a writer can find it.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+#[non_exhaustive]
+pub struct HiddenMark {
+    /// What it is, such as `zero-width space (U+200B)`.
+    pub name: String,
+    /// Where it is, such as `on line 12` or `in the title`.
+    pub place: String,
+}
+
+impl HiddenMark {
+    /// The hidden character `name`, found at `place`.
+    pub fn new(name: impl Into<String>, place: impl Into<String>) -> Self {
+        Self {
+            name: name.into(),
+            place: place.into(),
         }
     }
 }

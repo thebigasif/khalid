@@ -4,11 +4,14 @@
 //! in `lint.toml` is never repaired. The file is replaced in one step, so a
 //! crash never leaves half a post.
 
+use std::borrow::Cow;
 use std::fs::{self, File};
 use std::io::{self, Write as _};
 use std::path::{Component, Path};
 
-use khalid_content::{Document, PostFront};
+use khalid_content::{
+    Document, PostFront, TextShape, find_hidden_characters, remove_hidden_characters,
+};
 use khalid_core::{Config, SitePath, UserMessage};
 use khalid_lint::{Finding, LintSite};
 use khalid_routes::Routes;
@@ -16,6 +19,9 @@ use serde::Serialize;
 
 use crate::repair::{Change, INSECURE_INTERNAL_LINK, RULES, repaired_body};
 use crate::slug_repair::{Move, SLUG_RULES, moved_header};
+
+/// The rule whose findings `--fix` answers by cleaning the whole file.
+const HIDDEN_CHARACTERS: &str = "hidden-characters";
 
 /// One repair made in one post file.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -63,9 +69,10 @@ pub(crate) fn repair(
             .collect();
         let rules: Vec<&'static str> = RULES.into_iter().filter(reported).collect();
         let slug_rules: Vec<&'static str> = SLUG_RULES.into_iter().filter(reported).collect();
+        let hidden = reported(&HIDDEN_CHARACTERS);
         let (Some(path), false) = (
             slashed(&document.path),
-            rules.is_empty() && slug_rules.is_empty(),
+            rules.is_empty() && slug_rules.is_empty() && !hidden,
         ) else {
             continue;
         };
@@ -100,7 +107,11 @@ pub(crate) fn repair(
                     fixed
                 },
             );
-            (!changes.is_empty()).then(|| (format!("{header}{body}"), changes))
+            let mut file = format!("{header}{body}");
+            if hidden {
+                changes.extend(without_hidden_characters(&mut file));
+            }
+            (!changes.is_empty()).then_some((file, changes))
         };
         let changes = rewrite(site, &path, &document.body, edit)?;
         repairs.extend(changes.into_iter().map(|change| Repair {
@@ -111,6 +122,25 @@ pub(crate) fn repair(
         }));
     }
     Ok(repairs)
+}
+
+/// Takes the hidden characters, such as zero-width spaces, out of the
+/// whole post `file`, code aside, and says how many went.
+fn without_hidden_characters(file: &mut String) -> Option<Change> {
+    let count = find_hidden_characters(file, TextShape::File).len();
+    let Cow::Owned(clean) = remove_hidden_characters(file, TextShape::File) else {
+        return None;
+    };
+    *file = clean;
+    let sentence = match count {
+        1 => "Removed 1 hidden character that people do not type.".to_owned(),
+        many => format!("Removed {many} hidden characters that people do not type."),
+    };
+    Some(Change {
+        rule: HIDDEN_CHARACTERS,
+        subject: "hidden characters".to_owned(),
+        sentence,
+    })
 }
 
 /// Rewrites the post file `path` with what `edit` makes of its header, the

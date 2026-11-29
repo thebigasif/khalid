@@ -57,7 +57,7 @@ fn refuses_an_unknown_field() {
             "mode = \"server\"\n",
             "mode = \"server\"\ncolour = \"blue\"\n"
         ),
-        "site.toml, line 5, field \"colour\": unknown field `colour`, expected one of `name`, `address`, `mount`, `admin_folder`, `mode`, `slugs`, `default_language`, `languages`, `seo`, `reader`, `template`, `nav`, `announcement`, `media`, `mail`, `alerts`, `code`, `privacy`, `search_console`, `visitor_log`, `limits`, `comments`, `log`, `ai`, `ghost_content_api`, `preview_link_days`, `preview_link_hours`, `trash_days`"
+        "site.toml, line 5, field \"colour\": unknown field `colour`, expected one of `name`, `address`, `mount`, `admin_folder`, `mode`, `slugs`, `default_language`, `languages`, `seo`, `reader`, `template`, `nav`, `announcement`, `media`, `mail`, `alerts`, `code`, `privacy`, `search_console`, `visitor_log`, `limits`, `comments`, `log`, `ai`, `ghost_content_api`, `remove_hidden_characters`, `preview_link_days`, `preview_link_hours`, `trash_days`"
     );
 }
 
@@ -74,6 +74,16 @@ fn ghosts_content_api_is_off_unless_the_site_switches_it_on() {
         read(&wrong).unwrap_err().to_string(),
         "site.toml, line 7, field \"ghost_content_api\": invalid type: string \"yes\", expected a boolean"
     );
+}
+
+#[test]
+fn hidden_characters_are_removed_unless_the_site_switches_it_off() {
+    let read = |text: &str| Config::from_toml(Path::new("site.toml"), text, &Environment::empty());
+    assert!(read(DEMO).unwrap().remove_hidden_characters());
+    let off = format!("{DEMO}remove_hidden_characters = false\n");
+    assert!(!read(&off).unwrap().remove_hidden_characters());
+    let on = format!("{DEMO}remove_hidden_characters = true\n");
+    assert!(read(&on).unwrap().remove_hidden_characters());
 }
 
 #[test]

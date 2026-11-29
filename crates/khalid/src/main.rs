@@ -72,6 +72,7 @@ mod exit;
 mod export;
 mod form_delivery;
 mod form_pages;
+mod hidden_text;
 mod home_images;
 mod https_message;
 mod import;
@@ -234,7 +235,7 @@ use std::path::Path;
 use std::process::ExitCode;
 
 use clap::{CommandFactory, Parser};
-use khalid_content::{ContentTree, SiteContent, check_bodies, read_content};
+use khalid_content::{SiteContent, check_bodies, read_content};
 use khalid_core::{Config, Environment, UserMessage};
 use khalid_routes::Routes;
 use khalid_server::FolderLook;
@@ -318,7 +319,7 @@ enum Bodies {
 fn check(site: &Path, environment: &Environment, bodies: Bodies) -> Result<Checked, UserMessage> {
     let config = site_config::load(site, environment)?;
     let routes = Routes::load(site).map_err(|error| routes_message::of(&error))?;
-    let (content, assets) = ContentTree::walk(site)
+    let (content, assets) = hidden_text::tree(site, &config)
         .and_then(|tree| Ok((read_content(&tree)?, Assets::of(&tree))))
         .and_then(|read| match bodies {
             Bodies::Now => check_bodies(&read.0, &config, &routes).map(|()| read),

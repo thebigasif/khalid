@@ -11,9 +11,9 @@ use khalid_core::{Config, SitePath};
 use khalid_db::{Database, DbError, IndexedPost, SearchPage, SiteId};
 use khalid_search::{Analyzer, Language};
 
-use crate::build_pages;
 use crate::post_lock::Lock;
 use crate::site_content::Catalog;
+use crate::{build_pages, hidden_text};
 
 /// How many pages one transaction writes, so a save waiting for the writer
 /// never waits behind the whole site.
@@ -97,7 +97,7 @@ type Unindexed = Box<dyn std::error::Error + Send + Sync>;
 fn page(folder: &Path, config: &Config, row: &IndexedPost) -> Result<SearchPage, Unindexed> {
     let file = SitePath::within(folder, &row.path)?;
     let text = fs::read_to_string(file.as_path())?;
-    let post = parse_post(file.relative(), &text)?;
+    let post = parse_post(file.relative(), &hidden_text::file(&text, config))?;
     // A locked post is found by its title alone, so no result shows its body.
     let markdown = match Lock::of(&post.front) {
         Some(_) => "",

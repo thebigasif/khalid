@@ -6,6 +6,7 @@ use std::path::{Path, PathBuf};
 
 use khalid_core::Locale;
 
+use crate::hidden::{TextShape, remove_hidden_characters};
 use crate::{ContentError, ContentHash, FACTS_FILE};
 
 /// The folder in `content/` that holds the newsletters' own files, such as
@@ -100,6 +101,35 @@ impl ContentTree {
     /// The text of the site's `facts.toml`, when it has one.
     pub fn facts(&self) -> Option<&str> {
         self.facts.as_deref()
+    }
+
+    /// This tree with the hidden characters taken out of every file's
+    /// text, as `remove_hidden_characters` in `site.toml` asks by default,
+    /// so what is published is the text a person would type. Code in the
+    /// markdown stays as written, and each entry keeps the hash of its
+    /// file on disk.
+    #[must_use]
+    pub fn without_hidden_characters(mut self) -> Self {
+        let entries = self.languages.iter_mut().flat_map(|language| {
+            language
+                .collections
+                .iter_mut()
+                .flat_map(|collection| collection.index.iter_mut().chain(&mut collection.entries))
+        });
+        for entry in entries {
+            clean(&mut entry.text, TextShape::File);
+        }
+        if let Some(facts) = &mut self.facts {
+            clean(facts, TextShape::Plain);
+        }
+        self
+    }
+}
+
+/// Takes the hidden characters out of `text`, read as `shape`.
+fn clean(text: &mut String, shape: TextShape) {
+    if let std::borrow::Cow::Owned(clean) = remove_hidden_characters(text, shape) {
+        *text = clean;
     }
 }
 

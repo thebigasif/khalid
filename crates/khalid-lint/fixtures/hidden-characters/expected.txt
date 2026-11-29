@@ -1,0 +1,1 @@
+info hidden-characters: 4 hidden characters: zero-width space (U+200B) in the title, soft hyphen (U+00AD) on line 9, column 14, narrow no-break space (U+202F) on line 12, column 3, 1 more

@@ -146,8 +146,8 @@ pub(crate) enum Command {
         /// One post to check. Leave it out to check the whole site.
         path: Option<PathBuf>,
         /// Make the safe repairs in the files: heading order, image
-        /// descriptions from captions, cleaner addresses and https for links
-        /// to this site, then check again.
+        /// descriptions from captions, cleaner addresses, https for links
+        /// to this site and hidden characters removed, then check again.
         #[arg(long)]
         fix: bool,
     },

@@ -28,7 +28,7 @@ use crate::lint_input::{LintInput, PostParts, lint_parts, lint_site};
 use crate::post_text::{PostText, quoted};
 use crate::settings_text::{put, settings_of, write_real_update, write_settings};
 use crate::site_pages::reload::LiveConfig;
-use crate::{atomic, categories, lint, site_briefs};
+use crate::{atomic, categories, hidden_text, lint, site_briefs};
 use editors::Editors;
 
 /// The folder of drafts at the top of a site.
@@ -266,6 +266,7 @@ impl Site {
             found.status,
         )?;
         write_real_update(&mut text, &current, &edited);
+        hidden_text::post_text(&mut text, &self.config);
         let found = if edited.slug() == current.slug() {
             found
         } else {
@@ -372,6 +373,7 @@ impl Site {
             collection: collection.unwrap_or("posts"),
             front: &post.front,
             body: &post.body,
+            first_line: found.text.body_line(),
         };
         lint_parts(&parts, &judge.config, &judge.input)
             .ok_or_else(|| failure("the post cannot be read for linting"))
@@ -431,6 +433,7 @@ impl Site {
         if let Some(excerpt) = draft.excerpt() {
             put(&mut text, "description", Some(quoted(excerpt.as_str())));
         }
+        hidden_text::post_text(&mut text, &self.config);
         let path = self.draft_path(locale, &slug);
         let folder = path
             .parent()

@@ -14,6 +14,9 @@ use super::*;
 #[path = "site_posts_edit_tests.rs"]
 mod edits;
 
+#[path = "site_posts_hidden_tests.rs"]
+mod hidden;
+
 fn copy_dir(from: &Path, into: &Path) {
     fs::create_dir_all(into).unwrap();
     for entry in fs::read_dir(from).unwrap() {

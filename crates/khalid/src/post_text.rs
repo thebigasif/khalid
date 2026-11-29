@@ -78,6 +78,12 @@ impl PostText {
         body.trim_end_matches('\n')
     }
 
+    /// The line of the whole file the body starts on, counting from 1:
+    /// after the opening fence, the front matter and the closing fence.
+    pub(crate) fn body_line(&self) -> usize {
+        self.front.len().max(1).saturating_add(3)
+    }
+
     /// The front matter between the fences, as YAML.
     pub(crate) fn front_matter(&self) -> String {
         self.front.join("\n")
@@ -137,6 +143,10 @@ mod tests {
         let again = PostText::parse(&draft.to_text()).unwrap();
         assert_eq!(again, draft);
         assert_eq!(again.markdown(), "Words.");
+        let file = draft.to_text();
+        let body_at = file.find("\nWords.").unwrap();
+        let lines_before = file.get(..body_at).unwrap().matches('\n').count();
+        assert_eq!(draft.body_line(), lines_before + 1);
         assert!(PostText::parse("no fence").is_none());
     }
 }

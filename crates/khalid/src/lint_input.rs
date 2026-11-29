@@ -32,7 +32,7 @@ use khalid_seo::{LinkPolicy, SeoPage, SeoSite};
 use crate::build_pages::{path_of, routed};
 use crate::lint_text::{plain_text, prose_text, section_shapes, wikilinks};
 use crate::site_briefs::Briefs;
-use crate::{build_reader, build_schema, build_seo, lint_paths, site_facts};
+use crate::{build_reader, build_schema, build_seo, hidden_text, lint_paths, site_facts};
 
 /// What a post is linted against besides itself: the site's routes, the
 /// pages a wikilink reaches in each language, the site as the SEO outputs
@@ -205,6 +205,7 @@ fn lint_post(
         collection: &document.collection,
         front: &document.front,
         body: &document.body,
+        first_line: document.body_line,
     };
     lint_parts(&parts, config, input)
 }
@@ -218,6 +219,8 @@ pub(crate) struct PostParts<'a> {
     pub(crate) collection: &'a str,
     pub(crate) front: &'a PostFront,
     pub(crate) body: &'a str,
+    /// The file's line the body starts on, so a finding names the line.
+    pub(crate) first_line: usize,
 }
 
 /// The post made of `parts` in the lint model, or `None` as for
@@ -302,6 +305,7 @@ pub(crate) fn lint_parts(
     post.word_count = rendered.words;
     post.body_text = plain_text(&rendered.html);
     post.prose_text = Some(prose_text(&rendered.html));
+    post.hidden_characters = hidden_text::marks(front, parts.body, parts.first_line);
     Some(post)
 }
 

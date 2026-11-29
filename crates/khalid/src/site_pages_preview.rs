@@ -3,14 +3,14 @@
 use std::fs;
 use std::path::PathBuf;
 
-use khalid_content::{ContentTree, parse_post, read_content};
+use khalid_content::{parse_post, read_content};
 use khalid_core::{Locale, Slug, UserMessage};
 
 use super::SitePages;
 use crate::post_files::Assets;
 use crate::post_photos::Shown;
 use crate::site_html::Which;
-use crate::{build_pages, content_message, serve_message};
+use crate::{build_pages, content_message, hidden_text, serve_message};
 
 impl SitePages {
     /// The page the draft of post `slug` in `locale` would have if it went
@@ -30,8 +30,9 @@ impl SitePages {
             return Ok(None);
         };
         let unreadable = |error| content_message::of(folder, &error);
-        let tree = ContentTree::walk(folder).map_err(unreadable)?;
+        let tree = hidden_text::tree(folder, &settings.config).map_err(unreadable)?;
         let mut content = read_content(&tree).map_err(unreadable)?;
+        let text = hidden_text::file(&text, &settings.config).into_owned();
         let today = self.0.clock.now().date_naive();
         let path = PathBuf::from(format!("content/{locale}/posts/{today}-{slug}.md"));
         let post = parse_post(&path, &text).map_err(unreadable)?;

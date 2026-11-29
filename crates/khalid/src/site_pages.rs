@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, OnceLock, PoisonError, RwLock};
 
-use khalid_content::{ContentTree, Document, PostFront, SiteContent, check_bodies, read_content};
+use khalid_content::{Document, PostFront, SiteContent, check_bodies, read_content};
 use khalid_core::{Clock, Config, Locale, UserMessage};
 use khalid_render::{Renderer, Tokens};
 use khalid_routes::Routes;
@@ -24,8 +24,8 @@ use crate::site_html::{Made, SearchShell, Served, Unrendered, Which, html_pages}
 use crate::unlock::Gate;
 use crate::{
     assets, build_gate, build_home, build_message, build_seo, categories, content_message,
-    home_images, imprint_page, look, own_descriptions, post_categories, post_lock, search_page,
-    share_images, site_outline,
+    hidden_text, home_images, imprint_page, look, own_descriptions, post_categories, post_lock,
+    search_page, share_images, site_outline,
 };
 
 /// Renders every page of one site from its files. Cloning shares it.
@@ -225,7 +225,7 @@ impl SitePages {
             .reads
             .fetch_add(1, Ordering::Relaxed)
             .saturating_add(1);
-        let (content, assets) = ContentTree::walk(folder)
+        let (content, assets) = hidden_text::tree(folder, config)
             .and_then(|tree| Ok((read_content(&tree)?, Assets::of(&tree))))
             .and_then(|read| check_bodies(&read.0, config, routes).map(|()| read))
             .map_err(|error| content_message::of(folder, &error))?;

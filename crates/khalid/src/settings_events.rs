@@ -80,6 +80,7 @@ pub(crate) fn start_only(was: &Config, now: &Config) -> Vec<&'static str> {
     let preview = was.preview_link_lifetime() != now.preview_link_lifetime();
     let console = was.search_console() != now.search_console();
     let ghost = was.ghost_content_api() != now.ghost_content_api();
+    let hidden = was.remove_hidden_characters() != now.remove_hidden_characters();
     [
         ("mount", was.mount() != now.mount()),
         ("admin_folder", was.admin_folder() != now.admin_folder()),
@@ -100,6 +101,7 @@ pub(crate) fn start_only(was: &Config, now: &Config) -> Vec<&'static str> {
         ("[log]", was.log() != now.log()),
         ("[ai]", was.ai() != now.ai()),
         ("ghost_content_api", ghost),
+        ("remove_hidden_characters", hidden),
         ("preview_link_days", preview),
     ]
     .into_iter()
@@ -221,6 +223,10 @@ mod tests {
     fn jobs_and_their_tables_wait_for_a_restart() {
         let wired = [
             ("ghost_content_api = true\n", "ghost_content_api"),
+            (
+                "remove_hidden_characters = false\n",
+                "remove_hidden_characters",
+            ),
             ("preview_link_days = 3\n", "preview_link_days"),
             ("[media]\navif = true\n", "[media]"),
             (

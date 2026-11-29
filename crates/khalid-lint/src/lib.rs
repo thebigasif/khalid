@@ -30,6 +30,7 @@ mod gate;
 mod german;
 mod guides;
 mod headings;
+mod hidden;
 mod inclusive;
 mod link_graph;
 mod link_hygiene;
@@ -78,8 +79,8 @@ pub use guides::{GUIDE_PAGE, rules_page};
 pub use lint_config::LintConfig;
 pub use lint_error::LintError;
 pub use lint_post::{
-    Cluster, ClusterRole, FormDestination, Heading, HeadingLevel, Image, LinkKind, LintBrief,
-    LintForm, LintLink, LintPost, SectionShape, StructuredDataGap,
+    Cluster, ClusterRole, FormDestination, Heading, HeadingLevel, HiddenMark, Image, LinkKind,
+    LintBrief, LintForm, LintLink, LintPost, SectionShape, StructuredDataGap,
 };
 pub use lint_site::{
     GlossaryTerm, KnownPaths, LintCollection, LintFact, LintRedirect, LintSite, PageRef, SiteView,

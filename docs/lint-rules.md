@@ -94,6 +94,10 @@ there, and the lint tests rewrite this page.
 - `heading-agrees`: Two headings in the post say near the same thing. A repeated heading leaves a reader unable to tell the sections apart, and an engine unsure which to lift. Give each heading its own words, or merge the two sections.
 - `heading-shape`: A heading promises kinds or a comparison, but no list or table follows it. The heading sets a promise the body must keep; a list or a table is the shape a reader can scan. Turn what follows into a list for kinds, or a table for differences.
 
+## Hidden characters
+
+- `hidden-characters`: This post holds characters people do not type, such as zero-width spaces. AI writing tools and copied text leave them, and they can break search, copying and screen readers. Remove them from the file with `khalid lint --fix`, or retype the words around them.
+
 ## Image descriptions
 
 - `missing-alt`: This image has no description. People who cannot see the image, and Google, rely on the description to know what it shows. Add a short description of what the image shows.

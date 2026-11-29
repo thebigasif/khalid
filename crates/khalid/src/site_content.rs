@@ -4,6 +4,7 @@
 //! posts it returns from their files, so the store is small and quick to
 //! build.
 
+use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 use std::path::{Path, PathBuf};
@@ -15,7 +16,9 @@ use khalid_api::content_store::{
 };
 use khalid_api::query::ListQuery;
 use khalid_api::resources::{Bodies, Collection, Post, PostSeries};
-use khalid_content::{SiteContent, Wikilinks, parse_post, render_linked};
+use khalid_content::{
+    SiteContent, TextShape, Wikilinks, parse_post, remove_hidden_characters, render_linked,
+};
 use khalid_core::{AbsoluteUrl, Config, Locale, SitePath, SlugMode, UserMessage};
 use khalid_db::{ContentIndex, IndexedPost, PostChanges};
 use khalid_routes::Routes;
@@ -234,6 +237,9 @@ pub(crate) struct Published {
     pages: BTreeMap<String, ContentPage>,
     folder: PathBuf,
     slugs: SlugMode,
+    /// Whether a body read from its file loses its hidden characters
+    /// first, as `remove_hidden_characters` asks (`hidden_text.rs`).
+    clean_text: bool,
     links: Arc<BTreeMap<Locale, Wikilinks>>,
 }
 
@@ -335,6 +341,7 @@ impl Published {
             pages,
             folder: folder.to_path_buf(),
             slugs: config.slugs(),
+            clean_text: config.remove_hidden_characters(),
             links: Arc::clone(&catalog.links),
         }
     }
@@ -358,7 +365,12 @@ impl Published {
         };
         let locale = &listing.locale;
         let file = SitePath::within(&self.folder, path).map_err(ContentStoreError::new)?;
-        let text = std::fs::read_to_string(file.as_path()).map_err(ContentStoreError::new)?;
+        let mut text = std::fs::read_to_string(file.as_path()).map_err(ContentStoreError::new)?;
+        if self.clean_text
+            && let Cow::Owned(clean) = remove_hidden_characters(&text, TextShape::File)
+        {
+            text = clean;
+        }
         let post = parse_post(file.relative(), &text).map_err(ContentStoreError::new)?;
         // A locked post's body stays on the server, as on its page.
         if Lock::of(&post.front).is_some() {
