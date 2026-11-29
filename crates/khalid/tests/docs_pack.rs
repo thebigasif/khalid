@@ -31,11 +31,12 @@ const BEFORE_GUIDES: [&str; 5] = [
 ];
 
 /// The docs R13 publishes after the template guides.
-const AFTER_GUIDES: [&str; 8] = [
+const AFTER_GUIDES: [&str; 9] = [
     "routes",
     "seo-settings",
     "seo-tools",
     "lint-rules",
+    "hidden-characters",
     "reading",
     "newsletters",
     "charts-embeds-tracking",

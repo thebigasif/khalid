@@ -18,6 +18,7 @@ mod external_media;
 mod facts;
 mod form;
 mod front_matter;
+mod hidden;
 mod layout;
 mod maths;
 mod post;
@@ -48,6 +49,7 @@ pub use external_media::{
 };
 pub use facts::{FACTS_FILE, Fact, FactError, parse_facts};
 pub use form::{FieldKind, FormField};
+pub use hidden::{HiddenCharacter, TextShape, find_hidden_characters, remove_hidden_characters};
 pub use layout::{Column, GalleryImage, ProsConsBlock};
 pub use post::{
     MAX_RELATED, MAX_SECONDARY_KEYWORDS, MAX_STOCK_TICKERS, Post, PostFront, parse_post,

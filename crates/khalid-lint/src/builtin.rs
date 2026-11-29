@@ -8,10 +8,10 @@ use crate::focus::{FocusNotIn, FocusTooOften, FocusTooRare, Place, SecondaryKeyw
 use crate::secondary::{SecondaryNotIn, SecondaryTooOften, SecondaryTooRare};
 use crate::{
     EntryRule, Rule, SiteRule, Thresholds, address, blocking, brief, collections, complex, entries,
-    facts, focus_shape, focus_spread, headings, inclusive, link_hygiene, link_targets, link_text,
-    page_checks, page_or_section, page_shape, readability, reading, site_content, site_keywords,
-    site_links, site_sections, site_trust, snippet, statistics, structure, title_width, topics,
-    voice, words, writing,
+    facts, focus_shape, focus_spread, headings, hidden, inclusive, link_hygiene, link_targets,
+    link_text, page_checks, page_or_section, page_shape, readability, reading, site_content,
+    site_keywords, site_links, site_sections, site_trust, snippet, statistics, structure,
+    title_width, topics, voice, words, writing,
 };
 
 /// Every built-in rule, measured against `thresholds`, in the order their
@@ -117,6 +117,7 @@ fn blocking_and_structure_rules(thresholds: Thresholds, reviewed: Vec<Slug>) -> 
         Box::new(link_targets::BrokenInternalLink),
         Box::new(link_targets::CrossSiteLink),
         Box::new(structure::FormWithoutDestination),
+        Box::new(hidden::HiddenCharacters),
         Box::new(site_trust::AuthorWithoutProfile),
         Box::new(reading::HardToRead {
             max: thresholds.hard_reading_index,

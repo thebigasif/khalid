@@ -7,10 +7,11 @@ use std::sync::Arc;
 
 use chrono::{TimeZone, Utc};
 use khalid_api::post_password::NewPassword;
+use khalid_content::ContentTree;
 use khalid_core::{Config, Environment, FixedClock, SystemClock};
 use khalid_routes::Routes;
 
-use super::{Assets, ContentFeed, ContentTree, Render, SiteContent, SitePages, read_content};
+use super::{Assets, ContentFeed, Render, SiteContent, SitePages, read_content};
 
 fn fixture(name: &str) -> PathBuf {
     let mut path = Path::new(env!("CARGO_MANIFEST_DIR")).to_path_buf();

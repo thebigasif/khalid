@@ -7,6 +7,7 @@ mod comments;
 mod images;
 mod readers;
 
+use std::borrow::Cow;
 use std::collections::BTreeMap;
 use std::fmt::{Display, Write as _};
 use std::fs;
@@ -26,7 +27,7 @@ use crate::cli::{
 use crate::doctor_files::counted;
 use crate::exit::Exit;
 use crate::import_held::{HELD_CSV, Held};
-use crate::{import_held, import_rest, redirects, report};
+use crate::{hidden_text, import_held, import_rest, redirects, report};
 
 /// The JSON shape of `khalid import --json`.
 #[derive(Serialize)]
@@ -140,6 +141,7 @@ type Done = Result<Exit, (UserMessage, Exit)>;
 pub(crate) fn run(site: &Path, checked: (&Config, &Routes), args: &ImportArgs, cli: &Cli) -> Exit {
     let (config, routes, output) = (checked.0, checked.1, cli.output);
     planned(args, (config, routes), cli)
+        .map(|plan| without_hidden_characters(plan, config))
         .and_then(|plan| Ok((plan, readers::find(args)?)))
         .and_then(|(mut plan, list)| match (args.run, args.images) {
             (Run::Dry, choice) => {
@@ -170,6 +172,19 @@ pub(crate) fn run(site: &Path, checked: (&Config, &Routes), args: &ImportArgs, c
             }
         })
         .unwrap_or_else(|(message, exit)| report::failure(output, &message, exit))
+}
+
+/// `plan` with the hidden characters taken out of its markdown files, as
+/// `remove_hidden_characters` in `site.toml` asks by default, so an import
+/// writes clean text. The redirect map and other files stay as planned.
+fn without_hidden_characters(mut plan: Plan, config: &Config) -> Plan {
+    for file in plan.files_mut() {
+        let markdown = file.path.extension().is_some_and(|ext| ext == "md");
+        if markdown && let Cow::Owned(clean) = hidden_text::file(&file.text, config) {
+            file.text = clean;
+        }
+    }
+    plan
 }
 
 /// Writes the plan's files and the images it downloaded, then stores the

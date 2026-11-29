@@ -53,6 +53,7 @@ pub struct Config {
     trash_days: Option<u16>,
     ai: AiSettings,
     ghost_content_api: bool,
+    remove_hidden_characters: bool,
 }
 
 /// Whether Khalid runs a server, writes plain HTML, or leaves the pages to
@@ -127,6 +128,7 @@ struct SiteFile {
     ai: AiSettings,
     #[serde(default)]
     ghost_content_api: bool,
+    remove_hidden_characters: Option<bool>,
     preview_link_days: Option<u64>,
     preview_link_hours: Option<u64>,
     #[serde(default = "default_trash_days")]
@@ -368,6 +370,7 @@ impl Config {
             trash_days: (file.trash_days > 0).then_some(file.trash_days),
             ai: file.ai,
             ghost_content_api: file.ghost_content_api,
+            remove_hidden_characters: file.remove_hidden_characters.unwrap_or(true),
         })
     }
 
@@ -453,6 +456,12 @@ impl Config {
     /// their address and key (`docs/ghost-api.md`).
     pub fn ghost_content_api(&self) -> bool {
         self.ghost_content_api
+    }
+
+    /// Whether saved and published text loses hidden characters such as
+    /// zero-width spaces; on by default (`docs/hidden-characters.md`).
+    pub fn remove_hidden_characters(&self) -> bool {
+        self.remove_hidden_characters
     }
 
     /// The site's name, shown in titles and feeds.

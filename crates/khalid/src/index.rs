@@ -3,13 +3,13 @@
 use std::collections::BTreeMap;
 use std::path::{Component, Path};
 
-use khalid_content::{ContentHash, ContentTree, SiteContent, read_content};
+use khalid_content::{ContentHash, SiteContent, read_content};
 use khalid_core::{Config, UserMessage};
 use khalid_db::{ContentIndex, IndexedAuthor, IndexedPost, IndexedTerm};
 
 use crate::build_pages::named;
 use crate::listed_post::ListedTag;
-use crate::{categories, content_message};
+use crate::{categories, content_message, hidden_text};
 
 /// The collection whose entries are posts. Other collections get their own
 /// schemas and join the index with them.
@@ -19,7 +19,7 @@ pub(crate) const POSTS: &str = "posts";
 /// the categories in its `categories.toml`, ready for the database.
 pub(crate) fn of(site: &Path, config: &Config) -> Result<ContentIndex, UserMessage> {
     let content = |error| content_message::of(site, &error);
-    let tree = ContentTree::walk(site).map_err(content)?;
+    let tree = hidden_text::tree(site, config).map_err(content)?;
     let read = read_content(&tree).map_err(content)?;
     of_content(site, config, &read)
 }

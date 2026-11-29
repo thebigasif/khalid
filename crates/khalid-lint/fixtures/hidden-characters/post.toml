@@ -1,0 +1,20 @@
+# The clean post, with a zero-width space in the title and a soft hyphen
+# and a narrow no-break space in the body, as text from an AI writing tool
+# often has.
+extends = "clean"
+
+[[hidden_characters]]
+name = "zero-width space (U+200B)"
+place = "in the title"
+
+[[hidden_characters]]
+name = "soft hyphen (U+00AD)"
+place = "on line 9, column 14"
+
+[[hidden_characters]]
+name = "narrow no-break space (U+202F)"
+place = "on line 12, column 3"
+
+[[hidden_characters]]
+name = "zero-width space (U+200B)"
+place = "on line 12, column 40"

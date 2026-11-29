@@ -13,10 +13,10 @@ use khalid_api::content_store::BoxFuture;
 use khalid_api::entry_store::{Entry, EntryError, EntryStore, EntryStoreError};
 use khalid_core::{Config, Locale, Slug};
 
-use crate::atomic;
 use crate::build_pages::path_of;
 use crate::post_text::PostText;
 use crate::site_posts::SitePosts;
+use crate::{atomic, hidden_text};
 
 /// How one kind of entry lives in a file.
 pub(crate) trait EntryFile: Entry {
@@ -198,7 +198,9 @@ impl<T: EntryFile> SiteEntries<T> {
         let folder = self.folder(language);
         fs::create_dir_all(&folder).map_err(EntryStoreError::new)?;
         let name = format!("{}.md", T::slug(new));
-        match atomic::create(&folder, &name, &T::text(new).to_text()) {
+        let mut text = T::text(new);
+        hidden_text::post_text(&mut text, config);
+        match atomic::create(&folder, &name, &text.to_text()) {
             Err(error) if error.kind() == io::ErrorKind::AlreadyExists => {
                 return Err(EntryError::Taken(id));
             }
@@ -244,6 +246,7 @@ impl<T: EntryFile> SiteEntries<T> {
         let text = fs::read_to_string(&found.path).map_err(EntryStoreError::new)?;
         let mut text = PostText::parse(&text).ok_or_else(|| unreadable(&found.path))?;
         T::edit(&mut text, &found.entry, edit);
+        hidden_text::post_text(&mut text, &self.site.config);
         atomic::replace(&found.path, &text.to_text()).map_err(EntryStoreError::new)?;
         self.written(&now)
     }

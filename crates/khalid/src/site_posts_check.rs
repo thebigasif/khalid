@@ -72,6 +72,7 @@ impl Site {
             collection: collection.unwrap_or("posts"),
             front: &post.front,
             body: &post.body,
+            first_line: found.text.body_line(),
         };
         let (site, page) = seo_page(&parts, &judge.config, &judge.input)
             .ok_or_else(|| failure("the post's page cannot be made for its search preview"))?;

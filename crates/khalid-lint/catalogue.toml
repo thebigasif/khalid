@@ -707,3 +707,9 @@ what = "The post's brief plans a link to a post your site does not have."
 why = "A link to a missing post takes readers to a page that does not exist."
 fix = "Change the address in the brief to the post's current one, or write that post first."
 guide = "post-briefs"
+
+[hidden-characters]
+what = "This post holds characters people do not type, such as zero-width spaces."
+why = "AI writing tools and copied text leave them, and they can break search, copying and screen readers."
+fix = "Remove them from the file with `khalid lint --fix`, or retype the words around them."
+guide = "hidden-characters"
