@@ -7,6 +7,6 @@
     "node": ">=22"
   },
   "devDependencies": {
-    "@tryghost/content-api": "1.12.13"
+    "@tryghost/content-api": "1.12.16"
   }
 }
